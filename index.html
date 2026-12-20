@@ -63,6 +63,7 @@ input.big{font-size:30px;text-align:center;font-weight:600}
 .btn.sec{background:var(--card2);color:var(--tx);font-weight:500}
 .btn.del{background:none;color:var(--red);border:1px solid #6a3a2c;font-weight:500}
 .btn:disabled{opacity:.5}
+.bar{position:sticky;bottom:0;display:flex;gap:10px;background:#26271f;padding:12px 0 4px;margin-top:8px;box-shadow:0 -8px 12px -6px rgba(0,0,0,.5);z-index:2}.bar .btn{flex:1;margin-top:0}.bar .btn.del{flex:0 0 auto;width:auto;padding:14px 16px}
 .mv{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left}
 .mv .t{flex:1;min-width:0}.mv .t small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mv .m{font-weight:600;white-space:nowrap}.mv .m.g{color:#ff8a65}.mv .m.i{color:var(--grn)}
@@ -159,7 +160,7 @@ function form(m,t,catPre){m=m||{};var tp=m.tipo||t||tipo,sel=m.categoria_id||cat
     '<div class="two"><div><label>Fecha</label><input type="date" id="ff" value="'+(m.fecha||iso(new Date()))+'"></div>'+
     '<div><label>Cuenta</label><select id="fc"><option value="">Sin cuenta</option>'+ctas.map(function(c){return '<option value="'+c.id+'"'+(((m.id?m.cuenta_id:(m.cuenta_id||cuenta))==c.id)?" selected":"")+'>'+esc(c.nombre)+'</option>'}).join("")+'</select></div></div>'+
     '<label>Nota (opcional)</label><input id="fn" value="'+esc(m.nota||"")+'">'+
-    '<button class="btn" id="fs">Guardar</button>'+(m.id?'<button class="btn del" id="fd">Eliminar</button>':''));
+    '<div class="bar"><button class="btn" id="fs">Guardar</button>'+(m.id?'<button class="btn del" id="fd">Eliminar</button>':'')+'</div>');
     $("#fx").onclick=close;
     var keep=function(){m.monto=num($("#fm").value);m.fecha=$("#ff").value;m.cuenta_id=$("#fc").value||null;m.nota=$("#fn").value};
     document.querySelectorAll("#sh [data-tp]").forEach(function(b){b.onclick=function(){keep();if(tp!=b.dataset.tp){tp=b.dataset.tp;sel=""}draw()}});
@@ -192,7 +193,7 @@ function catForm(c,tp,after){c=c||{tipo:tp||tipo,icono:ICONS[0],color:COLS[0]};v
    '<label>Nombre</label><input id="cn" value="'+esc(c.nombre||"")+'">'+
    '<label>Ícono</label><div class="pal">'+ICONS.map(function(x){return '<button data-i="'+x+'" class="'+(x==ic?"on":"")+'">'+x+'</button>'}).join("")+'</div>'+
    '<label>Color</label><div class="pal">'+COLS.map(function(x){return '<button data-co="'+x+'" class="'+(x==co?"on":"")+'" style="background:'+x+'"></button>'}).join("")+'</div>'+
-   '<button class="btn" id="cs">Guardar</button>'+(c.id?'<button class="btn del" id="cd">Eliminar categoría</button>':''));
+   '<div class="bar"><button class="btn" id="cs">Guardar</button>'+(c.id?'<button class="btn del" id="cd">Eliminar</button>':'')+'</div>');
   $("#fx").onclick=close;
   document.querySelectorAll("#sh [data-tp]").forEach(function(b){b.onclick=function(){c.tipo=b.dataset.tp;document.querySelectorAll("#sh [data-tp]").forEach(function(x){x.classList.toggle("on",x==b)})}});
   document.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){ic=b.dataset.i;document.querySelectorAll("[data-i]").forEach(function(x){x.classList.toggle("on",x==b)})}});
@@ -221,7 +222,7 @@ function ctaAdmin(){open('<h2>Cuentas<button class="x" id="fx">×</button></h2><
   $("#fx").onclick=close;$("#na").onclick=function(){ctaForm()};
   document.querySelectorAll("[data-ea]").forEach(function(b){b.onclick=function(){ctaForm(ctas.filter(function(x){return x.id==b.dataset.ea})[0])}})}
 function ctaForm(c){c=c||{};open('<h2>'+(c.id?"Editar":"Nueva")+' cuenta<button class="x" id="fx">×</button></h2><label>Nombre (ej. Banco, Efectivo, Tarjeta)</label><input id="an" value="'+esc(c.nombre||"")+'">'+
-  '<button class="btn" id="as">Guardar</button>'+(c.id?'<button class="btn del" id="ad">Eliminar cuenta</button>':''));
+  '<div class="bar"><button class="btn" id="as">Guardar</button>'+(c.id?'<button class="btn del" id="ad">Eliminar</button>':'')+'</div>');
   $("#fx").onclick=ctaAdmin;
   $("#as").onclick=async function(){var n=$("#an").value.trim();if(!n){alert("Escribe el nombre");return}this.disabled=true;
     var q=c.id?await sb.from("cuentas").update({nombre:n}).eq("id",c.id):await sb.from("cuentas").insert({nombre:n,orden:ctas.length+1});
